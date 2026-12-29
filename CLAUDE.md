@@ -106,5 +106,5 @@ The project has no unit tests. Run the two checks before each change is final.
 - Task Manager keeps its own switch in `StartupApproved\Run`. The check mark reads both keys, and a switch to on deletes the disabled flag.
 - A second start with `--hidden` exits with code 0 and does not show the first window.
 - The review passed with 3 minor findings. The orchestrator fixed one after the review: `with_focused(false)` for a hidden start. The refuter did not see this edit. The other two are in `TODO.md`.
-- The user must still test toasts after a hidden start with a real login.
+- The user tested it by hand with a real login: after a restart of Windows, the app started by itself, a toast arrived, and the click opened the message.
 - Branch: `feat/autostart`.

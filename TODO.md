@@ -67,9 +67,9 @@ Low memory level while the window is hidden. The user tested this with a real lo
 
 Start with Windows (branch `feat/autostart`). The registry functions and the hidden start passed a test with an isolated copy on 2026-12-29.
 
-- [ ] Test with a real login: a toast arrives after a start with `--hidden`, before the window was ever visible.
-- [ ] Test a click on the menu item, on and off.
-- [ ] Test a real Windows login: the tray icon appears, no window shows, and the active app keeps the focus.
+- [x] After a restart of Windows, the app starts by itself, a toast arrives, and a click on it opens the message. The user confirmed this on 2026-12-29.
+- [x] A click on the menu item switches autostart on and off. The user confirmed this on 2026-12-29.
+- [ ] Not tested: at a Windows login, the active app keeps the keyboard focus.
 - [ ] Test a hidden start with no network. If the page does not load again when the network returns, no messages arrive.
 - [ ] Low, not proven: if Explorer is too busy at login, Windows can refuse the tray icon, and `tray-icon` ignores the error. A normal second start shows the window.
 - [ ] Low, not proven: the check mark shows "off" if the app starts through a different spelling of its path. One click corrects it.
