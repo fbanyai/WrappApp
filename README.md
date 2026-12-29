@@ -62,6 +62,7 @@ These are median values of the full process tree, from one computer with one acc
 - A new message in a chat replaces the earlier toast of that chat, when WhatsApp Web gives both the same tag.
 - The tray tooltip shows the unread count, for example "WrappApp - 3 unread".
 - The app releases memory while its window is hidden.
+- The app can start with Windows, directly in the tray and with no window. This is off by default.
 - The login survives a restart. You scan the QR code only one time.
 - Links to other sites open in your default browser.
 - A second start shows the window of the app that already runs.
@@ -108,7 +109,8 @@ The executable is `target\release\wrappapp.exe`.
 | --------------------------------- | ------------------------------------------------------- |
 | Click the close button            | The window hides to the tray. The app continues to run. |
 | Left-click the tray icon          | The window shows and gets the focus.                    |
-| Right-click the tray icon         | The menu opens: "Show WrappApp" and "Quit".             |
+| Right-click the tray icon         | The menu opens: "Show WrappApp", "Start with Windows" and "Quit". |
+| Select "Start with Windows"       | A check mark shows, and the app starts in the tray at each login. Select it again to switch it off. |
 | Select "Quit"                     | The app stops. This is the only way to stop it.         |
 | Click a toast                     | The window shows and the chat opens.                    |
 | Hold the pointer on the tray icon | The tooltip shows the unread count.                     |
@@ -118,6 +120,14 @@ The executable is `target\release\wrappapp.exe`.
 Bring your chats back, or stop the app, from the tray:
 
 ![Tray menu with the items "Show WrappApp" and "Quit"](docs/images/tray-menu.png)
+
+### Start with Windows
+
+"Start with Windows" writes the value `WrappApp` to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. The value contains the path of the executable and the argument `--hidden`, which starts the app with no window.
+
+- If you move `wrappapp.exe`, select the item again. The entry contains the old path until then.
+- You can also switch the entry off in Task Manager or in Settings > Apps > Startup. The check mark shows that change after the next start of the app.
+- Before you delete the app, switch the item off.
 
 ### Sign out or reset
 
@@ -139,6 +149,7 @@ graph LR
 ```
 
 - `src/main.rs` creates the window (`tao`), the WebView2 view (`wry`), and the tray icon (`tray-icon`).
+- `src/autostart.rs` reads and writes the registry entry for "Start with Windows".
 - `src/notify.js` runs at page start. It replaces `window.Notification` and sends each notification to Rust over wry IPC.
 - Rust accepts IPC only from the origin `https://web.whatsapp.com`.
 - `src/toast.rs` shows the toast through direct WinRT calls with the `windows` crate. A click on the toast calls the `onclick` of the page notification.
@@ -150,7 +161,7 @@ graph LR
 - At start, the app registers the AppUserModelID `WhatsAppTray.App` under `HKCU\Software\Classes\AppUserModelId\`. This gives the toast the name "WrappApp".
 - The app reads the unread count from the page title, for example `(3) WhatsApp`.
 - At start, the app creates the named mutex `Local\WhatsAppTray.App.Instance`. If the mutex exists, the app is a second instance.
-- The first instance creates the named event `Local\WhatsAppTray.App.Show`. A second start signals this event and exits. The first instance then shows its window.
+- The first instance creates the named event `Local\WhatsAppTray.App.Show`. A second start signals this event and exits. The first instance then shows its window. A second start with `--hidden` exits and sends no signal.
 - The AppUserModelID, the mutex and the event keep the old name of the app. Thus, an old build and a new build cannot run at the same time.
 - `build.rs` puts `assets/icon.ico` in the executable. The window, the taskbar and the tray load the icon from there. `assets/icon.svg` is the source image.
 

@@ -65,6 +65,17 @@ Low memory level while the window is hidden. The user tested this with a real lo
 - [ ] The hidden memory increased slowly in a test of 5 minutes, from 274 MB to 309 MB. It is not known where this stops.
 - [ ] Idea: also tell the page that it is hidden (`set_visible(false)` on the webview). This can reduce the CPU use (about 3% of one core) and the memory. Not tested. Check the toasts again after it.
 
+Start with Windows (branch `feat/autostart`). The registry functions and the hidden start passed a test with an isolated copy on 2026-12-29.
+
+- [x] After a restart of Windows, the app starts by itself, a toast arrives, and a click on it opens the message. The user confirmed this on 2026-12-29.
+- [x] A click on the menu item switches autostart on and off. The user confirmed this on 2026-12-29.
+- [ ] Not tested: at a Windows login, the active app keeps the keyboard focus.
+- [ ] Test a hidden start with no network. If the page does not load again when the network returns, no messages arrive.
+- [ ] Low, not proven: if Explorer is too busy at login, Windows can refuse the tray icon, and `tray-icon` ignores the error. A normal second start shows the window.
+- [ ] Low, not proven: the check mark shows "off" if the app starts through a different spelling of its path. One click corrects it.
+- [ ] The check mark does not change while the app runs if the user changes the switch in Task Manager.
+- [ ] Make the README image `docs/images/tray-menu.png` again. It does not show "Start with Windows".
+
 ## Deploy and ops
 
 - Replace each old shortcut and taskbar pin with one to `wrappapp.exe`. An old shortcut can start an old build. A build from before the single-instance guard opens a second window.
@@ -77,7 +88,7 @@ Low memory level while the window is hidden. The user tested this with a real lo
 These items need a decision by the user.
 
 - [x] Exe icon resource. Done in the rebrand to WrappApp.
-- [ ] Autostart with Windows.
+- [x] Autostart with Windows. Built on 2026-12-29.
 - [ ] Installer.
-- [ ] Start minimized to the tray.
+- [x] Start minimized to the tray. The argument `--hidden` does this.
 - [x] Run `git init` for the folder. The user did this on 2026-12-01. The branch is `main`.
