@@ -117,9 +117,9 @@ The executable is `target\release\wrappapp.exe`.
 | Click a link to a different site  | The link opens in your default browser.                 |
 | Start the app a second time       | The window of the first instance shows.                 |
 
-Bring your chats back, or stop the app, from the tray:
+Bring your chats back, start the app with Windows, or stop it, from the tray:
 
-![Tray menu with the items "Show WrappApp" and "Quit"](docs/images/tray-menu.png)
+![Tray menu with the items "Show WrappApp", "Start with Windows" with a check mark, and "Quit"](docs/images/tray-menu.png)
 
 ### Start with Windows
 
