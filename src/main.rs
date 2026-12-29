@@ -14,7 +14,7 @@ use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows, WindowExtWindows};
 use tao::window::{Icon as WindowIcon, Window, WindowBuilder};
 use toast::Toasts;
-use tray_icon::menu::{Menu, MenuEvent, MenuItem};
+use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem};
 use tray_icon::{Icon as TrayImage, MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use url::Url;
 use windows::Win32::Foundation::HWND;
@@ -34,6 +34,7 @@ use wry::{
     MemoryUsageLevel, NewWindowResponse, WebContext, WebView, WebViewBuilder, WebViewExtWindows,
 };
 
+mod autostart;
 mod download;
 mod toast;
 
@@ -53,6 +54,7 @@ const SIGNAL_RETRY_DELAY: Duration = Duration::from_millis(100);
 
 enum UserEvent {
     Show,
+    ToggleAutostart,
     Quit,
     ToastClicked(u64, String),
     ShowToast {
@@ -154,8 +156,14 @@ fn listen_for_second_instance(proxy: EventLoopProxy<UserEvent>) -> Result<(), Bo
 }
 
 fn run() -> Result<(), Box<dyn Error>> {
+    let start_hidden = std::env::args_os().any(|arg| arg == autostart::HIDDEN_ARG);
     if is_second_instance()? {
-        return signal_first_instance();
+        // An automatic start must not bring the window to the front.
+        return if start_hidden {
+            Ok(())
+        } else {
+            signal_first_instance()
+        };
     }
     // The old folder name stays: it holds the login of the user.
     let data_dir =
@@ -177,6 +185,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let window = WindowBuilder::new()
         .with_title(APP_NAME)
         .with_inner_size(LogicalSize::new(1200.0, 800.0))
+        .with_visible(!start_hidden)
         .with_window_icon(Some(WindowIcon::from_resource(
             ICON_RESOURCE_ID,
             Some(small_icon_size),
@@ -190,6 +199,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let title_proxy = proxy.clone();
     let webview = WebViewBuilder::new_with_web_context(&mut web_context)
         .with_url(START_URL)
+        .with_focused(!start_hidden)
         .with_initialization_script(NOTIFY_SCRIPT)
         .with_ipc_handler(move |request| handle_ipc(&request, &ipc_proxy))
         .with_document_title_changed_handler(move |title| {
@@ -203,12 +213,18 @@ fn run() -> Result<(), Box<dyn Error>> {
             NewWindowResponse::Deny
         })
         .build(&window)?;
+    if start_hidden {
+        set_memory_level(&webview, MemoryUsageLevel::Low);
+    }
 
     let show_item = MenuItem::new("Show WrappApp", true, None);
+    let autostart_item =
+        CheckMenuItem::new("Start with Windows", true, autostart::is_enabled(), None);
     let quit_item = MenuItem::new("Quit", true, None);
     let menu = Menu::new();
-    menu.append_items(&[&show_item, &quit_item])?;
+    menu.append_items(&[&show_item, &autostart_item, &quit_item])?;
     let show_id = show_item.id().clone();
+    let autostart_id = autostart_item.id().clone();
     let quit_id = quit_item.id().clone();
 
     let tray = TrayIconBuilder::new()
@@ -233,6 +249,8 @@ fn run() -> Result<(), Box<dyn Error>> {
     MenuEvent::set_event_handler(Some(Arc::new(move |event: MenuEvent| {
         let message = if event.id == show_id {
             UserEvent::Show
+        } else if event.id == autostart_id {
+            UserEvent::ToggleAutostart
         } else if event.id == quit_id {
             UserEvent::Quit
         } else {
@@ -271,6 +289,13 @@ fn run() -> Result<(), Box<dyn Error>> {
             }
             Event::UserEvent(UserEvent::TitleChanged(title)) => {
                 let _ = tray.set_tooltip(Some(tooltip_for_title(&title)));
+            }
+            Event::UserEvent(UserEvent::ToggleAutostart) => {
+                // The menu already changed the check mark, so it shows what the user wants.
+                if let Err(error) = autostart::set_enabled(autostart_item.is_checked()) {
+                    show_error(&format!("Cannot change \"Start with Windows\": {error}"));
+                }
+                autostart_item.set_checked(autostart::is_enabled());
             }
             Event::UserEvent(UserEvent::Quit) => *control_flow = ControlFlow::Exit,
             _ => {}
