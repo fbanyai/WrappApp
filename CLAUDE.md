@@ -90,3 +90,11 @@ The project has no unit tests. Run the two checks before each change is final.
 - The package and the executable are now `wrappapp`. New: `build.rs`, `assets/`, and the build dependency `winresource`. The icon that the code generated is gone.
 - The review passed with no code defect. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo build --release` pass. The user tested the release build by hand: login, icons, toast name and second start. All passed.
 - Branch: `feat/wrappapp-rebrand`.
+
+## Session note: 2026-12-29 (memory)
+
+- Compared the private memory of the full process tree with WhatsApp Desktop, which also uses WebView2. The page needs the same memory in both apps (about 540 MB after a long scroll). The results are in `README.md`.
+- WrappApp kept 841 MB while it was hidden. `set_memory_level` in `src/main.rs` now sets the WebView2 memory level to low on hide and to normal on show. The hidden value is now 291 MB. WhatsApp Desktop uses 161 MB.
+- Do not suspend the page (`TrySuspend`): the page receives the messages, so a suspended page gives no toasts. WhatsApp Desktop can do it because Windows starts it for push messages.
+- The user tested the new build by hand: a toast arrived while the window was hidden, and the click opened the correct chat.
+- Branch: `dev`.

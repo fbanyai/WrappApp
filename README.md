@@ -32,9 +32,28 @@ A browser tab also shows WhatsApp Web, but it is easy to close by accident, and 
 
 ### What WrappApp does not do
 
-- **It does not make WhatsApp Web lighter.** The page runs in WebView2, as in the official app. The project has no memory measurements, so it makes no claim about memory use.
+- **It does not make WhatsApp Web lighter.** The page runs in WebView2, as in the official app, and needs the same memory in both. See [Memory use](#memory-use).
+- **It does not notify you after you quit it.** The app must stay in the tray. Windows can start the official app again for a new message.
 - **It does not change WhatsApp.** It adds no features to the chats, and it does not remove limits of WhatsApp Web.
 - **It does not update itself.** Download a new release to get a new version.
+
+### Memory use
+
+WrappApp is much smaller than the official app, but only a little lighter with the window open. In the background, the official app uses less memory.
+
+| Private memory                      | WrappApp | WhatsApp Desktop |
+| ----------------------------------- | -------- | ---------------- |
+| Window open, after the start        | 594 MB   | 629 MB           |
+| Window open, after a long scroll    | 865 MB   | 930 MB           |
+| Hidden, after the same scroll       | 291 MB   | 161 MB           |
+| The app process, without WebView2   | 3 MB     | 118 MB           |
+
+| Size          | WrappApp | WhatsApp Desktop |
+| ------------- | -------- | ---------------- |
+| Download      | 0.7 MB   | 133 MB           |
+| Installed app | 1.5 MB   | 307 MB           |
+
+These are median values of the full process tree, from one computer with one account, on 2026-12-29. The versions are WhatsApp Desktop 2.2649.103.0 and WebView2 159. The start values of two WrappApp runs differed by 5%, so the differences with the window open are small. Your values depend on your chats.
 
 ## Features
 
@@ -42,6 +61,7 @@ A browser tab also shows WhatsApp Web, but it is easy to close by accident, and 
 - Native Windows toasts show new messages. A click on a toast opens the chat.
 - A new message in a chat replaces the earlier toast of that chat, when WhatsApp Web gives both the same tag.
 - The tray tooltip shows the unread count, for example "WrappApp - 3 unread".
+- The app releases memory while its window is hidden.
 - The login survives a restart. You scan the QR code only one time.
 - Links to other sites open in your default browser.
 - A second start shows the window of the app that already runs.

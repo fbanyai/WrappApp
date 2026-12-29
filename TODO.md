@@ -57,12 +57,13 @@ Rebrand to WrappApp (branch `feat/wrappapp-rebrand`). The user tested the releas
 - [x] A second start of `wrappapp.exe` shows the first window.
 - [ ] Low: the icons load at the system DPI at start. On a monitor with a different scale, Windows scales them.
 
-Low memory level while the window is hidden (2026-12-29). The user has not tested this yet.
+Low memory level while the window is hidden. The user tested this with a real login on 2026-12-29.
 
-- [ ] With a real login, the hidden app uses much less private memory than before (841 MB after a long scroll).
-- [ ] A toast arrives while the window is hidden for more than 5 minutes.
-- [ ] A click on that toast shows the window and opens the chat.
-- [ ] Add the memory comparison with WhatsApp Desktop to the README. The README still says that there are no measurements.
+- [x] After a long scroll, the hidden app uses 291 MB of private memory. Before the change, it used 841 MB.
+- [x] A toast arrives while the window is hidden.
+- [x] A click on that toast shows the window and opens the chat.
+- [ ] The hidden memory increased slowly in a test of 5 minutes, from 274 MB to 309 MB. It is not known where this stops.
+- [ ] Idea: also tell the page that it is hidden (`set_visible(false)` on the webview). This can reduce the CPU use (about 3% of one core) and the memory. Not tested. Check the toasts again after it.
 
 ## Deploy and ops
 
