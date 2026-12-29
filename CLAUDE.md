@@ -28,6 +28,7 @@ The project has no unit tests. Run the two checks before each change is final.
 - `src/notify.js`: injected at page start. Replaces `window.Notification`.
 - `build.rs`: puts `assets/icon.ico` and the version info in the executable.
 - `assets/icon.svg`: source of the icon. `assets/icon.ico`: made from it, 16 to 256 px.
+- `.github/workflows/ci.yml`: format, lint and test on `dev`, `main` and pull requests. `release.yml`: a `v*` tag builds and publishes a release.
 - `README.md`: user docs. `TODO.md`: open items.
 
 ## Rules
