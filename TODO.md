@@ -48,12 +48,12 @@ Downloads (branch `feat/downloads`). The user has not tested this yet.
 - [ ] Low: the length limit counts Unicode characters, but NTFS limits a name to 255 UTF-16 units. A long name of characters outside the BMP (for example emoji) can still fail.
 - [ ] A failed download after the dialog shows no message to the user. In the release build, stderr is not visible.
 
-Rebrand to WrappApp (branch `feat/wrappapp-rebrand`). The user has not tested this yet.
+Rebrand to WrappApp (branch `feat/wrappapp-rebrand`). The user tested the release build by hand on 2026-12-29. All passed.
 
-- [ ] Start `wrappapp.exe` and look at the icon in the title bar, the taskbar, Alt+Tab and the tray.
-- [ ] The login stays valid, with no new QR code.
-- [ ] A toast shows the name "WrappApp". Windows can keep the old name in its cache for some time.
-- [ ] A second start of `wrappapp.exe` shows the first window.
+- [x] The icon is correct in the title bar, the taskbar and the tray.
+- [x] The login stays valid, with no new QR code.
+- [x] A toast shows the name "WrappApp". Windows can keep the old name in its cache for some time.
+- [x] A second start of `wrappapp.exe` shows the first window.
 - [ ] Low: the icons load at the system DPI at start. On a monitor with a different scale, Windows scales them.
 
 ## Deploy and ops

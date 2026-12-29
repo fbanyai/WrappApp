@@ -87,5 +87,5 @@ The project has no unit tests. Run the two checks before each change is final.
 - The user chose the name WrappApp and the tagline "Messaging, all wrapped up.". "WhatsApp" is a trademark. A medical app has the name "WrapApp", with one "p".
 - The icon came from Higgsfield (GPT Image 2.6, SVG output, 2 credits): a speech bubble with a ribbon that forms a "W".
 - The package and the executable are now `wrappapp`. New: `build.rs`, `assets/`, and the build dependency `winresource`. The icon that the code generated is gone.
-- The review passed with no code defect. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo build --release` pass. The user has not tested the new build by hand. The open tests are in `TODO.md`.
+- The review passed with no code defect. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo build --release` pass. The user tested the release build by hand: login, icons, toast name and second start. All passed.
 - Branch: `feat/wrappapp-rebrand`.
