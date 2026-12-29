@@ -4,9 +4,32 @@
 
 **Less bloat. More chat.**
 
+[![CI](https://github.com/fbanyai/WrappApp/actions/workflows/ci.yml/badge.svg)](https://github.com/fbanyai/WrappApp/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/fbanyai/WrappApp)](https://github.com/fbanyai/WrappApp/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A small Rust app for Windows 11 that shows WhatsApp Web in its own window, hides to the system tray, and shows native toasts for new messages.
 
 This is an unofficial wrapper. It has no relation to WhatsApp or Meta.
+
+[Download the latest release](https://github.com/fbanyai/WrappApp/releases/latest) or [build it from the source](#build-from-the-source).
+
+## Rationale
+
+In November 2025, [Meta replaced the native WhatsApp app for Windows](https://www.windowslatest.com/2025/11/12/meta-just-killed-native-whatsapp-on-windows-11-now-it-opens-webview-uses-1gb-ram-all-the-time/) with a wrapper that loads WhatsApp Web in WebView2. If the desktop app is a web wrapper, the wrapper can be small, open and simple. WrappApp is that wrapper.
+
+A browser tab also shows WhatsApp Web, but it is easy to close by accident, and it has no tray icon. WrappApp gives the page the parts of a desktop app, and little else:
+
+- **It stays available.** The close button hides the window, and messages continue to arrive.
+- **It behaves like a Windows app.** It has a tray icon with the unread count, native toasts, a "Save As" dialog and one single instance.
+- **It stays small.** The app is one executable of about 1.6 MB. It uses the WebView2 Runtime that Windows 11 already has, and does not include its own browser.
+- **It is easy to examine.** The source is a few short files. The page can send only notification messages to the app, and links to other sites open in your browser.
+
+### What WrappApp does not do
+
+- **It does not make WhatsApp Web lighter.** The page runs in WebView2, as in the official app. The project has no memory measurements, so it makes no claim about memory use.
+- **It does not change WhatsApp.** It adds no features to the chats, and it does not remove limits of WhatsApp Web.
+- **It does not update itself.** Download a new release to get a new version.
 
 ## Features
 
@@ -21,26 +44,31 @@ This is an unofficial wrapper. It has no relation to WhatsApp or Meta.
 - A cancel in the dialog cancels the download. The app refuses a download that does not come from WhatsApp.
 - The release executable is one file of about 1.6 MB. It opens no console window.
 
-## Prerequisites
-
-- Windows 11.
-- [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). Windows 11 includes it.
-- [Rust](https://rustup.rs/) 1.85 or later, because the project uses edition 2024. The project was built with Rust 1.100.1.
-- The Visual Studio C++ build tools (the "Desktop development with C++" workload).
-
 ## Installation
 
-There is no installer. Build the executable from the source.
+WrappApp needs Windows 11 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 includes. There is no installer.
 
-1. Open a terminal in the project folder.
-2. Build the release executable:
+1. Download the zip file from the [latest release](https://github.com/fbanyai/WrappApp/releases/latest).
+2. Extract `wrappapp.exe` to a folder of your choice. It needs no other files.
 
-   ```powershell
-   cargo build --release
-   ```
+The executable has no digital signature, so Windows SmartScreen can show a warning at the first start. If you prefer not to run it, build it from the source.
 
-3. Find the executable at `target\release\wrappapp.exe`.
-4. Copy the executable to a folder of your choice. It needs no other files.
+### Build from the source
+
+You need these tools:
+
+- [Rust](https://rustup.rs/) 1.92 or later.
+- The Visual Studio C++ build tools (the "Desktop development with C++" workload).
+
+Then build the release executable:
+
+```powershell
+git clone https://github.com/fbanyai/WrappApp.git
+cd WrappApp
+cargo build --release
+```
+
+The executable is `target\release\wrappapp.exe`.
 
 ## Quick start
 
@@ -48,12 +76,6 @@ There is no installer. Build the executable from the source.
 2. Open WhatsApp on your phone and scan the QR code. Your chats appear.
 3. Click the close button. The window goes away and the WrappApp icon stays in the system tray.
 4. Left-click the tray icon to show the window again.
-
-To run a debug build from the source, use this command:
-
-```powershell
-cargo run
-```
 
 ## Usage
 
@@ -114,6 +136,12 @@ graph LR
 | Other schemes (`file:`, `javascript:`, `blob:` in a new window)      | Blocked.                      |
 
 ## Development
+
+Run a debug build:
+
+```powershell
+cargo run
+```
 
 Run these checks before a change is final:
 
