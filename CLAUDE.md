@@ -25,6 +25,7 @@ The project has no unit tests. Run the two checks before each change is final.
 - `src/main.rs`: window, tray, navigation rules, IPC, toasts, registry.
 - `src/toast.rs`: the `Toasts` struct. Shows, replaces, and closes toasts through WinRT.
 - `src/download.rs`: download handlers. Tests the source, cleans the file name, shows the `Save As` dialog.
+- `src/autostart.rs`: the "Start with Windows" registry entry and the `--hidden` argument.
 - `src/notify.js`: injected at page start. Replaces `window.Notification`.
 - `build.rs`: puts `assets/icon.ico` and the version info in the executable.
 - `assets/icon.svg`: source of the icon. `assets/icon.ico`: made from it, 16 to 256 px.
@@ -98,3 +99,12 @@ The project has no unit tests. Run the two checks before each change is final.
 - Do not suspend the page (`TrySuspend`): the page receives the messages, so a suspended page gives no toasts. WhatsApp Desktop can do it because Windows starts it for push messages.
 - The user tested the new build by hand: a toast arrived while the window was hidden, and the click opened the correct chat.
 - Branch: `dev`.
+
+## Session note: 2026-12-29 (autostart)
+
+- Built `src/autostart.rs` and the tray check item "Start with Windows", off by default. It writes the `Run` value `WrappApp` with the argument `--hidden`, which starts the app with no window and the low memory level.
+- Task Manager keeps its own switch in `StartupApproved\Run`. The check mark reads both keys, and a switch to on deletes the disabled flag.
+- A second start with `--hidden` exits with code 0 and does not show the first window.
+- The review passed with 3 minor findings. The orchestrator fixed one after the review: `with_focused(false)` for a hidden start. The refuter did not see this edit. The other two are in `TODO.md`.
+- The user must still test toasts after a hidden start with a real login.
+- Branch: `feat/autostart`.
