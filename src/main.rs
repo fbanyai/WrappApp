@@ -8,10 +8,10 @@ use std::thread;
 use std::time::Duration;
 
 use serde_json::Value;
-use tao::dpi::LogicalSize;
+use tao::dpi::{LogicalSize, PhysicalSize};
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
-use tao::platform::windows::WindowExtWindows;
+use tao::platform::windows::{IconExtWindows, WindowBuilderExtWindows, WindowExtWindows};
 use tao::window::{Icon as WindowIcon, Window, WindowBuilder};
 use toast::Toasts;
 use tray_icon::menu::{Menu, MenuEvent, MenuItem};
@@ -24,7 +24,8 @@ use windows_sys::Win32::System::Threading::{
     WaitForSingleObject,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    ASFW_ANY, AllowSetForegroundWindow, MB_ICONERROR, MB_OK, MessageBoxW,
+    ASFW_ANY, AllowSetForegroundWindow, GetSystemMetrics, MB_ICONERROR, MB_OK, MessageBoxW,
+    SM_CXSMICON, SM_CYSMICON,
 };
 use winreg::RegKey;
 use winreg::enums::HKEY_CURRENT_USER;
@@ -34,12 +35,15 @@ use wry::{NewWindowResponse, WebContext, WebViewBuilder};
 mod download;
 mod toast;
 
-const APP_NAME: &str = "WhatsApp";
+const APP_NAME: &str = "WrappApp";
+// The old name stays here so that an installed build and this one share their Windows identity.
 const APP_USER_MODEL_ID: &str = "WhatsAppTray.App";
 const START_URL: &str = "https://web.whatsapp.com/";
 const PAGE_HOST: &str = "web.whatsapp.com";
 const NOTIFY_SCRIPT: &str = include_str!("notify.js");
-const ICON_SIZE: u32 = 32;
+// The resource ID that `winresource` gives to the icon in build.rs.
+const ICON_RESOURCE_ID: u16 = 1;
+// Old names too: an old and a new build must not run at the same time on one profile.
 const INSTANCE_MUTEX_NAME: &str = r"Local\WhatsAppTray.App.Instance";
 const SHOW_EVENT_NAME: &str = r"Local\WhatsAppTray.App.Show";
 const SIGNAL_RETRIES: u32 = 10;
@@ -115,7 +119,7 @@ fn signal_first_instance() -> Result<(), Box<dyn Error>> {
     }
     if event.is_null() {
         return Err(
-            "WhatsApp is already running but does not respond. Close it and start it again.".into(),
+            "WrappApp is already running but does not respond. Close it and start it again.".into(),
         );
     }
     // Best effort: this call fails by design when this process may not set the foreground.
@@ -151,6 +155,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     if is_second_instance()? {
         return signal_first_instance();
     }
+    // The old folder name stays: it holds the login of the user.
     let data_dir =
         PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA is not set")?)
             .join("whatsapp-tray");
@@ -160,14 +165,21 @@ fn run() -> Result<(), Box<dyn Error>> {
     let proxy = event_loop.create_proxy();
     listen_for_second_instance(proxy.clone())?;
 
+    // Read after the event loop makes the process DPI aware.
+    let small_icon_size = unsafe {
+        PhysicalSize::new(
+            GetSystemMetrics(SM_CXSMICON) as u32,
+            GetSystemMetrics(SM_CYSMICON) as u32,
+        )
+    };
     let window = WindowBuilder::new()
         .with_title(APP_NAME)
         .with_inner_size(LogicalSize::new(1200.0, 800.0))
-        .with_window_icon(Some(WindowIcon::from_rgba(
-            icon_rgba(),
-            ICON_SIZE,
-            ICON_SIZE,
+        .with_window_icon(Some(WindowIcon::from_resource(
+            ICON_RESOURCE_ID,
+            Some(small_icon_size),
         )?))
+        .with_taskbar_icon(Some(WindowIcon::from_resource(ICON_RESOURCE_ID, None)?))
         .build(&event_loop)?;
 
     let owner = HWND(window.hwnd() as *mut _);
@@ -190,7 +202,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         })
         .build(&window)?;
 
-    let show_item = MenuItem::new("Show WhatsApp", true, None);
+    let show_item = MenuItem::new("Show WrappApp", true, None);
     let quit_item = MenuItem::new("Quit", true, None);
     let menu = Menu::new();
     menu.append_items(&[&show_item, &quit_item])?;
@@ -198,7 +210,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let quit_id = quit_item.id().clone();
 
     let tray = TrayIconBuilder::new()
-        .with_icon(TrayImage::from_rgba(icon_rgba(), ICON_SIZE, ICON_SIZE)?)
+        .with_icon(TrayImage::from_resource(ICON_RESOURCE_ID, None)?)
         .with_tooltip(APP_NAME)
         .with_menu(Box::new(menu))
         .with_menu_on_left_click(false)
@@ -342,26 +354,4 @@ fn handle_ipc(request: &Request<String>, proxy: &EventLoopProxy<UserEvent>) {
         _ => return,
     };
     let _ = proxy.send_event(event);
-}
-
-fn icon_rgba() -> Vec<u8> {
-    let center = (ICON_SIZE as f32 - 1.0) / 2.0;
-    let radius = ICON_SIZE as f32 / 2.0 - 1.0;
-    let mut pixels = Vec::with_capacity((ICON_SIZE * ICON_SIZE * 4) as usize);
-    for y in 0..ICON_SIZE {
-        for x in 0..ICON_SIZE {
-            let dx = x as f32 - center;
-            let dy = y as f32 - center;
-            let distance = (dx * dx + dy * dy).sqrt();
-            let pixel = if distance > radius {
-                [0, 0, 0, 0]
-            } else if distance < radius * 0.45 && distance > radius * 0.25 {
-                [255, 255, 255, 255]
-            } else {
-                [37, 160, 82, 255]
-            };
-            pixels.extend_from_slice(&pixel);
-        }
-    }
-    pixels
 }

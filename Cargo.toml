@@ -1,6 +1,7 @@
 [package]
-name = "whatsapp-tray"
+name = "wrappapp"
 version = "0.1.0"
+description = "Messaging, all wrapped up."
 edition = "2024"
 license = "MIT"
 
@@ -14,3 +15,6 @@ windows = { version = "0.62.2", features = ["Data_Xml_Dom", "UI_Notifications", 
 windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 winreg = "0.56.0"
 wry = "0.58.2"
+
+[build-dependencies]
+winresource = { version = "0.1.34", default-features = false }
