@@ -2,7 +2,7 @@
 
 # WrappApp
 
-**Messaging, all wrapped up.**
+**Less bloat. More chat.**
 
 A small Rust app for Windows 11 that shows WhatsApp Web in its own window, hides to the system tray, and shows native toasts for new messages.
 

@@ -1,6 +1,6 @@
 # WrappApp
 
-Tagline: "Messaging, all wrapped up." The old name was WhatsApp Tray (`whatsapp-tray`).
+Tagline: "Less bloat. More chat." The old name was WhatsApp Tray (`whatsapp-tray`).
 
 Unofficial Windows tray wrapper for WhatsApp Web. No relation to WhatsApp or Meta.
 
@@ -84,7 +84,7 @@ The project has no unit tests. Run the two checks before each change is final.
 ## Session note: 2026-12-29 (WrappApp rebrand)
 
 - The user saw two instances. The cause was not the code: an old build from before the single-instance guard was in operation, from a path in `target\release\build`.
-- The user chose the name WrappApp and the tagline "Messaging, all wrapped up.". "WhatsApp" is a trademark. A medical app has the name "WrapApp", with one "p".
+- The user chose the name WrappApp and the tagline "Messaging, all wrapped up.", then changed the tagline to "Less bloat. More chat.". "WhatsApp" is a trademark. A medical app has the name "WrapApp", with one "p".
 - The icon came from Higgsfield (GPT Image 2.6, SVG output, 2 credits): a speech bubble with a ribbon that forms a "W".
 - The package and the executable are now `wrappapp`. New: `build.rs`, `assets/`, and the build dependency `winresource`. The icon that the code generated is gone.
 - The review passed with no code defect. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo build --release` pass. The user tested the release build by hand: login, icons, toast name and second start. All passed.
