@@ -1,7 +1,7 @@
 [package]
 name = "wrappapp"
 version = "0.1.0"
-description = "Messaging, all wrapped up."
+description = "Less bloat. More chat."
 edition = "2024"
 license = "MIT"
 
