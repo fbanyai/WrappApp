@@ -74,7 +74,7 @@ Start with Windows (branch `feat/autostart`). The registry functions and the hid
 - [ ] Low, not proven: if Explorer is too busy at login, Windows can refuse the tray icon, and `tray-icon` ignores the error. A normal second start shows the window.
 - [ ] Low, not proven: the check mark shows "off" if the app starts through a different spelling of its path. One click corrects it.
 - [ ] The check mark does not change while the app runs if the user changes the switch in Task Manager.
-- [ ] Make the README image `docs/images/tray-menu.png` again. It does not show "Start with Windows".
+- [x] The README image `docs/images/tray-menu.png` shows "Start with Windows".
 
 ## Deploy and ops
 
