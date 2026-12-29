@@ -124,6 +124,15 @@ cargo clippy --all-targets -- -D warnings
 
 The project has no unit tests. It targets Windows only.
 
+GitHub Actions runs the checks on each push to `dev` or `main` and on each pull request. To make a release, set the version in `Cargo.toml` and push a tag with the same version:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow builds the app and publishes a zip file with `wrappapp.exe` on the GitHub releases page.
+
 ## Troubleshooting
 
 | Problem                                                   | Cause and solution                                                                                                               |
