@@ -145,7 +145,7 @@ The workflow builds the app and publishes a zip file with `wrappapp.exe` on the 
 
 ## Limits
 
-The main flows passed a manual test with a real WhatsApp login on 2026-12-01. The download support does not yet have a manual test. The known limits and the open items are in [TODO.md](TODO.md).
+The main flows passed a manual test with a real WhatsApp login on 2026-12-01. A download through the "Save As" dialog passed a manual test on 2026-12-29. The known limits and the open items are in [TODO.md](TODO.md).
 
 ## Disclaimer
 

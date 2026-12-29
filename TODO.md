@@ -37,9 +37,10 @@ Toast tag and `close()` (branch `feat/toast-tag`). No run test was possible, bec
 
 - [x] Two-instance run test with the release build (2026-12-01): the second start exited with code 0 in 54 ms. The hidden window of the first instance came to the foreground. One process stayed.
 
-Downloads (branch `feat/downloads`). The user has not tested this yet.
+Downloads (branch `feat/downloads`).
 
-- [ ] Hand test of the `Save As` dialog with a real login: save with the default name, change the name and the folder, cancel, save over an existing file and confirm the prompt, and a second download after a cancel.
+- [x] The `Save As` dialog appears with a real login, and a file saves to the Desktop. The user confirmed this on 2026-12-29.
+- [ ] Not reported yet: change the name, cancel, save over an existing file and confirm the prompt, and a second download after a cancel.
 - [ ] For a dot-file such as `.env`, the dialog uses the text after the dot as the extension and the filter.
 - [ ] Unverified: the code does not initialize COM itself and depends on the COM state of the UI thread. If COM is not available, the app refuses the download with one stderr line.
 - [ ] Unverified: the behaviour of a tray "Quit" or a second download click while the dialog is open.

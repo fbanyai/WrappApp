@@ -80,7 +80,7 @@ The project has no unit tests. Run the two checks before each change is final.
 - The user tested it with a real login and saw nothing happen. A run with temporary log lines (now removed) showed that the files were in the Downloads folder, but the app gave no sign. The log also showed that WhatsApp Web clicks an anchor with a `blob:` URL, the handler gets that URL, and WebView2 honours the path that the handler sets.
 - The user asked for a dialog. Second version: the app shows the `Save As` dialog (`IFileSaveDialog`), owned by the main window, for a permitted download. The dialog has the cleaned name, starts in the Downloads folder, then keeps the last folder. A cancel refuses the download. The app adds no ` (1)` suffix, and the dialog asks before it replaces a file. A dialog error or a failed download writes one line to stderr.
 - The review passed with 3 low findings. The orchestrator fixed one after the review: a failure of `SetDefaultFolder` no longer stops the download. The refuter did not see this edit. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo build --release` pass.
-- The user has not tested the dialog by hand. The hand test is open in `TODO.md`. Branch: `feat/downloads`.
+- The user confirmed on 2026-12-29 that the dialog appears and that a file saves to the Desktop. The other dialog cases are open in `TODO.md`. Branch: `feat/downloads`.
 
 ## Session note: 2026-12-29 (WrappApp rebrand)
 
