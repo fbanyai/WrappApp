@@ -1,11 +1,13 @@
-# WhatsApp Tray
+# WrappApp
+
+Tagline: "Messaging, all wrapped up." The old name was WhatsApp Tray (`whatsapp-tray`).
 
 Unofficial Windows tray wrapper for WhatsApp Web. No relation to WhatsApp or Meta.
 
 ## Stack
 
 - Rust edition 2024, Windows 11 only. Needs WebView2 Runtime and the Visual Studio C++ build tools.
-- Crates: tao, wry, tray-icon, windows, open, serde_json, url, winreg, windows-sys.
+- Crates: tao, wry, tray-icon, windows, open, serde_json, url, winreg, windows-sys. Build dependency: winresource.
 
 ## Commands
 
@@ -24,12 +26,15 @@ The project has no unit tests. Run the two checks before each change is final.
 - `src/toast.rs`: the `Toasts` struct. Shows, replaces, and closes toasts through WinRT.
 - `src/download.rs`: download handlers. Tests the source, cleans the file name, shows the `Save As` dialog.
 - `src/notify.js`: injected at page start. Replaces `window.Notification`.
+- `build.rs`: puts `assets/icon.ico` and the version info in the executable.
+- `assets/icon.svg`: source of the icon. `assets/icon.ico`: made from it, 16 to 256 px.
 - `README.md`: user docs. `TODO.md`: open items.
 
 ## Rules
 
 - Target Windows only. Do not add cross-platform code.
-- Use no WhatsApp logo or image assets. Generate the tray icon in code.
+- Use no WhatsApp logo, WhatsApp green or phone symbol. All icons come from `assets/icon.ico`.
+- Keep the old name in the profile folder, the AppUserModelID, the mutex and the event. A change loses the login or lets an old and a new build run together.
 - Accept IPC only from the origin `https://web.whatsapp.com`.
 - JSON-encode each page-controlled string before it goes into evaluated script.
 - Pass only `http` and `https` URLs to `open`.
@@ -75,3 +80,12 @@ The project has no unit tests. Run the two checks before each change is final.
 - The user asked for a dialog. Second version: the app shows the `Save As` dialog (`IFileSaveDialog`), owned by the main window, for a permitted download. The dialog has the cleaned name, starts in the Downloads folder, then keeps the last folder. A cancel refuses the download. The app adds no ` (1)` suffix, and the dialog asks before it replaces a file. A dialog error or a failed download writes one line to stderr.
 - The review passed with 3 low findings. The orchestrator fixed one after the review: a failure of `SetDefaultFolder` no longer stops the download. The refuter did not see this edit. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo build --release` pass.
 - The user has not tested the dialog by hand. The hand test is open in `TODO.md`. Branch: `feat/downloads`.
+
+## Session note: 2026-12-29 (WrappApp rebrand)
+
+- The user saw two instances. The cause was not the code: an old build from before the single-instance guard was in operation, from a path in `target\release\build`.
+- The user chose the name WrappApp and the tagline "Messaging, all wrapped up.". "WhatsApp" is a trademark. A medical app has the name "WrapApp", with one "p".
+- The icon came from Higgsfield (GPT Image 2.6, SVG output, 2 credits): a speech bubble with a ribbon that forms a "W".
+- The package and the executable are now `wrappapp`. New: `build.rs`, `assets/`, and the build dependency `winresource`. The icon that the code generated is gone.
+- The review passed with no code defect. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo build --release` pass. The user has not tested the new build by hand. The open tests are in `TODO.md`.
+- Branch: `feat/wrappapp-rebrand`.

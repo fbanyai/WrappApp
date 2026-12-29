@@ -48,7 +48,18 @@ Downloads (branch `feat/downloads`). The user has not tested this yet.
 - [ ] Low: the length limit counts Unicode characters, but NTFS limits a name to 255 UTF-16 units. A long name of characters outside the BMP (for example emoji) can still fail.
 - [ ] A failed download after the dialog shows no message to the user. In the release build, stderr is not visible.
 
+Rebrand to WrappApp (branch `feat/wrappapp-rebrand`). The user has not tested this yet.
+
+- [ ] Start `wrappapp.exe` and look at the icon in the title bar, the taskbar, Alt+Tab and the tray.
+- [ ] The login stays valid, with no new QR code.
+- [ ] A toast shows the name "WrappApp". Windows can keep the old name in its cache for some time.
+- [ ] A second start of `wrappapp.exe` shows the first window.
+- [ ] Low: the icons load at the system DPI at start. On a monitor with a different scale, Windows scales them.
+
 ## Deploy and ops
+
+- Replace each old shortcut and taskbar pin with one to `wrappapp.exe`. An old shortcut can start an old build. A build from before the single-instance guard opens a second window.
+- A start of an old `whatsapp-tray.exe` sets the toast name back to "WhatsApp" until WrappApp starts again.
 
 - No SQL, env var, or migration step. Build the new executable and replace the old one. Stop the old process first (see the note above). This is valid for the toast tag change and the download change too.
 
@@ -56,7 +67,7 @@ Downloads (branch `feat/downloads`). The user has not tested this yet.
 
 These items need a decision by the user.
 
-- [ ] Exe icon resource.
+- [x] Exe icon resource. Done in the rebrand to WrappApp.
 - [ ] Autostart with Windows.
 - [ ] Installer.
 - [ ] Start minimized to the tray.

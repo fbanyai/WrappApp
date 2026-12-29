@@ -1,4 +1,8 @@
-# WhatsApp Tray
+<img src="assets/icon.svg" alt="WrappApp icon" width="96">
+
+# WrappApp
+
+**Messaging, all wrapped up.**
 
 A small Rust app for Windows 11 that shows WhatsApp Web in its own window, hides to the system tray, and shows native toasts for new messages.
 
@@ -9,13 +13,13 @@ This is an unofficial wrapper. It has no relation to WhatsApp or Meta.
 - The close button hides the window to the system tray. The app continues to run and to receive messages.
 - Native Windows toasts show new messages. A click on a toast opens the chat.
 - A new message in a chat replaces the earlier toast of that chat, when WhatsApp Web gives both the same tag.
-- The tray tooltip shows the unread count, for example "WhatsApp - 3 unread".
+- The tray tooltip shows the unread count, for example "WrappApp - 3 unread".
 - The login survives a restart. You scan the QR code only one time.
 - Links to other sites open in your default browser.
 - A second start shows the window of the app that already runs.
 - A download from WhatsApp Web (for example a PDF) shows the Windows "Save As" dialog. The dialog has the file name filled in. You select the folder and the name. If the file exists, the dialog asks before it replaces the file.
 - A cancel in the dialog cancels the download. The app refuses a download that does not come from WhatsApp.
-- The release executable is one file of about 1.5 MB. It opens no console window.
+- The release executable is one file of about 1.6 MB. It opens no console window.
 
 ## Prerequisites
 
@@ -35,14 +39,14 @@ There is no installer. Build the executable from the source.
    cargo build --release
    ```
 
-3. Find the executable at `target\release\whatsapp-tray.exe`.
+3. Find the executable at `target\release\wrappapp.exe`.
 4. Copy the executable to a folder of your choice. It needs no other files.
 
 ## Quick start
 
-1. Run `whatsapp-tray.exe`. A window with the title "WhatsApp" shows a QR code.
+1. Run `wrappapp.exe`. A window with the title "WrappApp" shows a QR code.
 2. Open WhatsApp on your phone and scan the QR code. Your chats appear.
-3. Click the close button. The window goes away and a green icon stays in the system tray.
+3. Click the close button. The window goes away and the WrappApp icon stays in the system tray.
 4. Left-click the tray icon to show the window again.
 
 To run a debug build from the source, use this command:
@@ -57,7 +61,7 @@ cargo run
 | --------------------------------- | ------------------------------------------------------- |
 | Click the close button            | The window hides to the tray. The app continues to run. |
 | Left-click the tray icon          | The window shows and gets the focus.                    |
-| Right-click the tray icon         | The menu opens: "Show WhatsApp" and "Quit".             |
+| Right-click the tray icon         | The menu opens: "Show WrappApp" and "Quit".             |
 | Select "Quit"                     | The app stops. This is the only way to stop it.         |
 | Click a toast                     | The window shows and the chat opens.                    |
 | Hold the pointer on the tray icon | The tooltip shows the unread count.                     |
@@ -66,7 +70,7 @@ cargo run
 
 ### Sign out or reset
 
-The app keeps its WebView2 profile (the login, the cache, the cookies) in `%LOCALAPPDATA%\whatsapp-tray\`.
+The app keeps its WebView2 profile (the login, the cache, the cookies) in `%LOCALAPPDATA%\whatsapp-tray\`. The folder keeps the old name of the app, so that the login stays valid.
 
 1. Select "Quit" in the tray menu.
 2. Delete the folder `%LOCALAPPDATA%\whatsapp-tray\`.
@@ -92,11 +96,12 @@ graph LR
 - `notification.close()` removes the toast. A close from a notification that does not own the toast does nothing.
 - The title is cut at 200 characters and the body at 1000 characters. Rust builds the toast XML through the DOM, so the page cannot add markup.
 - Each page load has a nonce, so an old toast cannot click a new notification.
-- At start, the app registers the AppUserModelID `WhatsAppTray.App` under `HKCU\Software\Classes\AppUserModelId\`. This gives the toast the name "WhatsApp".
+- At start, the app registers the AppUserModelID `WhatsAppTray.App` under `HKCU\Software\Classes\AppUserModelId\`. This gives the toast the name "WrappApp".
 - The app reads the unread count from the page title, for example `(3) WhatsApp`.
 - At start, the app creates the named mutex `Local\WhatsAppTray.App.Instance`. If the mutex exists, the app is a second instance.
 - The first instance creates the named event `Local\WhatsAppTray.App.Show`. A second start signals this event and exits. The first instance then shows its window.
-- The tray icon is generated in code. The project has no image files.
+- The AppUserModelID, the mutex and the event keep the old name of the app. Thus, an old build and a new build cannot run at the same time.
+- `build.rs` puts `assets/icon.ico` in the executable. The window, the taskbar and the tray load the icon from there. `assets/icon.svg` is the source image.
 
 ### Navigation rules
 
@@ -125,8 +130,8 @@ The project has no unit tests. It targets Windows only.
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `cargo` is not found                                      | The terminal is older than the Rust installation. Open a new terminal.                                                           |
 | A message box shows an error at start, then the app exits | `LOCALAPPDATA` is not set, the registry write failed, or WebView2 Runtime is not installed. Read the text in the message box.    |
-| No toast appears                                          | Check that Windows notifications are on for "WhatsApp" in Settings > System > Notifications. Check that "Do not disturb" is off. |
-| "WhatsApp is already running but does not respond"        | The first instance hangs or is in an error state. Stop `whatsapp-tray.exe` in Task Manager, then start the app again.            |
+| No toast appears                                          | Check that Windows notifications are on for "WrappApp" in Settings > System > Notifications. Check that "Do not disturb" is off. |
+| "WrappApp is already running but does not respond"        | The first instance hangs or is in an error state. Stop `wrappapp.exe` in Task Manager, then start the app again.                 |
 | The page asks for the QR code again                       | The phone removed the linked device, or the profile folder was deleted. Scan the QR code again.                                  |
 
 ## Limits
