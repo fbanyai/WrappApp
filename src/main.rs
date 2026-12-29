@@ -30,7 +30,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 use winreg::RegKey;
 use winreg::enums::HKEY_CURRENT_USER;
 use wry::http::Request;
-use wry::{NewWindowResponse, WebContext, WebViewBuilder};
+use wry::{
+    MemoryUsageLevel, NewWindowResponse, WebContext, WebView, WebViewBuilder, WebViewExtWindows,
+};
 
 mod download;
 mod toast;
@@ -245,10 +247,13 @@ fn run() -> Result<(), Box<dyn Error>> {
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
                 ..
-            } => window.set_visible(false),
-            Event::UserEvent(UserEvent::Show) => show_window(&window),
+            } => {
+                window.set_visible(false);
+                set_memory_level(&webview, MemoryUsageLevel::Low);
+            }
+            Event::UserEvent(UserEvent::Show) => show_window(&window, &webview),
             Event::UserEvent(UserEvent::ToastClicked(id, nonce)) => {
-                show_window(&window);
+                show_window(&window, &webview);
                 if let Ok(nonce) = serde_json::to_string(&nonce) {
                     let _ = webview
                         .evaluate_script(&format!("window.__whatsappTrayClick({id}, {nonce})"));
@@ -280,10 +285,18 @@ fn register_app_user_model_id() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn show_window(window: &Window) {
+fn show_window(window: &Window, webview: &WebView) {
+    set_memory_level(webview, MemoryUsageLevel::Normal);
     window.set_visible(true);
     window.set_minimized(false);
     window.set_focus();
+}
+
+// `Low` lets WebView2 move the page out of RAM. The page continues to run and to get messages.
+fn set_memory_level(webview: &WebView, level: MemoryUsageLevel) {
+    if let Err(error) = webview.set_memory_usage_level(level) {
+        eprintln!("Cannot set the memory level: {error}");
+    }
 }
 
 fn tooltip_for_title(title: &str) -> String {

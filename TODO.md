@@ -57,6 +57,13 @@ Rebrand to WrappApp (branch `feat/wrappapp-rebrand`). The user tested the releas
 - [x] A second start of `wrappapp.exe` shows the first window.
 - [ ] Low: the icons load at the system DPI at start. On a monitor with a different scale, Windows scales them.
 
+Low memory level while the window is hidden (2026-12-29). The user has not tested this yet.
+
+- [ ] With a real login, the hidden app uses much less private memory than before (841 MB after a long scroll).
+- [ ] A toast arrives while the window is hidden for more than 5 minutes.
+- [ ] A click on that toast shows the window and opens the chat.
+- [ ] Add the memory comparison with WhatsApp Desktop to the README. The README still says that there are no measurements.
+
 ## Deploy and ops
 
 - Replace each old shortcut and taskbar pin with one to `wrappapp.exe`. An old shortcut can start an old build. A build from before the single-instance guard opens a second window.
