@@ -14,6 +14,11 @@ This is an unofficial wrapper. It has no relation to WhatsApp or Meta.
 
 [Download the latest release](https://github.com/fbanyai/WrappApp/releases/latest) or [build it from the source](#build-from-the-source).
 
+<p align="center">
+  <img src="docs/images/login-window.png" alt="WrappApp window with the WhatsApp Web login page and a blurred QR code" width="800">
+</p>
+<p align="center"><em>Scan the QR code one time. After that, your chats have their own window, away from your browser tabs.</em></p>
+
 ## Rationale
 
 In November 2025, [Meta replaced the native WhatsApp app for Windows](https://www.windowslatest.com/2025/11/12/meta-just-killed-native-whatsapp-on-windows-11-now-it-opens-webview-uses-1gb-ram-all-the-time/) with a wrapper that loads WhatsApp Web in WebView2. If the desktop app is a web wrapper, the wrapper can be small, open and simple. WrappApp is that wrapper.
@@ -89,6 +94,10 @@ The executable is `target\release\wrappapp.exe`.
 | Hold the pointer on the tray icon | The tooltip shows the unread count.                     |
 | Click a link to a different site  | The link opens in your default browser.                 |
 | Start the app a second time       | The window of the first instance shows.                 |
+
+Bring your chats back, or stop the app, from the tray:
+
+![Tray menu with the items "Show WrappApp" and "Quit"](docs/images/tray-menu.png)
 
 ### Sign out or reset
 
